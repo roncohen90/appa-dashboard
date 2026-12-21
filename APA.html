@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APPA // K9 APEX SYSTEM</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;800;900&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Chart.js & Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --neon-blue: #0088ff;
+      --neon-cyan: #00f0ff;
+      --neon-orange: #ff6600;
+      --neon-green: #00e676;
+      --neon-red: #ff1744;
+
+      --glass-panel: rgba(10, 15, 25, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-glow: rgba(0, 240, 255, 0.35);
+
+      --text-white: #ffffff;
+      --text-muted: #cbd5e1;
+
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'Heebo', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background-color: #060911;
+      color: var(--text-white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* קנבס רקע חי, בהיר ומלא צבע */
+    .bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      z-index: -2;
+      transition: background-image 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      filter: brightness(0.85) contrast(1.05) saturate(1.15);
+    }
+
+    .bg-overlay-soft {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(6, 9, 17, 0.3) 0%, rgba(6, 9, 17, 0.55) 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* סרגל עליון */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      background: rgba(6, 9, 17, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top-logo {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-logo span {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 16px rgba(0, 240, 255, 0.8);
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--neon-green);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* סרגל כרטיסיות */
+    .tabs-nav-wrap {
+      max-width: 1140px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      background: rgba(8, 12, 22, 0.7);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 6px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    .tab-item {
+      padding: 12px 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.25s ease;
+      text-align: center;
+    }
+
+    .tab-item .tab-en {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .tab-item:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-item.active {
+      background: linear-gradient(135deg, rgba(0, 136, 255, 0.45) 0%, rgba(0, 240, 255, 0.25) 100%);
+      border-color: var(--neon-cyan);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+    }
+
+    .tab-item.active .tab-en {
+      color: var(--neon-cyan);
+    }
+
+    /* תוכן כרטיסיות */
+    .content-area {
+      max-width: 1140px;
+      margin: 20px auto 80px;
+      padding: 0 16px;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* פאנל זכוכית */
+    .panel {
+      background: var(--glass-panel);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.25s ease;
+    }
+
+    .panel:hover {
+      border-color: var(--glass-glow);
+    }
+
+    .panel-label {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+    }
+
+    .panel-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .hero-routine-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(0, 136, 255, 0.35) 0%, rgba(8, 12, 22, 0.5) 100%);
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 30px rgba(0, 136, 255, 0.3);
+    }
+
+    .chrono-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      direction: ltr;
+    }
+
+    .chrono-cell {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 14px 6px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .chrono-num {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .chrono-unit {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .check-row:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--neon-orange);
+      cursor: pointer;
+    }
+
+    .crate-clock {
+      font-family: var(--font-display);
+      font-size: 3.4rem;
+      font-weight: 900;
+      color: #fff;
+      text-align: center;
+      letter-spacing: 2px;
+      direction: ltr;
+      padding: 12px 0;
+      text-shadow: 0 0 25px rgba(0, 240, 255, 0.6);
+    }
+
+    /* מערך האכלה */
+    .progress-track-neon {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 16px 0 22px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan));
+      box-shadow: 0 0 20px var(--neon-cyan);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .meal-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 18px 16px;
+      cursor: pointer;
+      text-align: right;
+      transition: all 0.2s ease;
+    }
+
+    .meal-box:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 240, 255, 0.12);
+    }
+
+    .meal-box.completed {
+      border-color: var(--neon-green);
+      background: rgba(0, 230, 118, 0.18);
+      box-shadow: 0 0 20px rgba(0, 230, 118, 0.25);
+    }
+
+    .meal-status-tag {
+      font-size: 0.82rem;
+      color: var(--neon-green);
+      font-weight: 800;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .meal-box.completed .meal-status-tag { display: block; }
+
+    .telemetry-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .telemetry-table th {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 12px;
+      border-bottom: 1px solid var(--glass-border);
+      text-align: right;
+    }
+
+    .telemetry-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    /* אימון ופקודות */
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .command-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .command-card:hover {
+      border-color: var(--neon-cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.3);
+    }
+
+    .command-head {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      margin-bottom: 4px;
+    }
+
+    .btn-action {
+      background: var(--neon-blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(0, 136, 255, 0.5);
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover {
+      background: #1a96ff;
+      transform: scale(1.02);
+      box-shadow: 0 0 35px rgba(0, 136, 255, 0.7);
+    }
+
+    /* מראה וציר גדילה */
+    .mirror-wrap {
+      width: 100%;
+      max-width: 440px;
+      height: 520px;
+      margin: 0 auto;
+      border-radius: 14px;
+      border: 2px solid var(--neon-cyan);
+      position: relative;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.35);
+    }
+
+    .timelapse-media {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .timelapse-media.active { opacity: 1; z-index: 2; }
+
+    .tac-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      outline: none;
+      direction: ltr;
+      cursor: pointer;
+      margin: 20px 0 10px;
+    }
+
+    .tac-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 16px var(--neon-cyan);
+      cursor: pointer;
+    }
+
+    /* גלריה */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .gallery-item {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-item:hover img { transform: scale(1.04); }
+
+    /* מודל */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(16px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-box {
+      background: rgba(10, 15, 28, 0.95);
+      border: 1px solid var(--neon-cyan);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      box-shadow: 0 0 50px rgba(0, 240, 255, 0.4);
+    }
+
+    .user-select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .user-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      color: #fff;
+      padding: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .user-btn.selected {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 240, 255, 0.25);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
+    }
+
+    @media (max-width: 900px) {
+      .tabs-nav {
+        grid-template-columns: 1fr;
+      }
+      .tab-item {
+        flex-direction: row;
+        gap: 8px;
+        padding: 10px;
+      }
+      .split-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .hero-routine-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .chrono-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Canvas החי והמתחלף -->
+  <div class="bg-canvas" id="bgCanvas"></div>
+  <div class="bg-overlay-soft"></div>
+
+  <!-- סרגל עליון -->
+  <nav class="top-bar">
+    <div class="top-logo">
+      <span class="pulse-dot"></span>
+      APPA <span>// K9 APEX</span>
+    </div>
+    <div class="clock-tag" id="navClock" style="font-family: var(--font-display); font-size: 1.1rem; color: #fff; font-weight: 800;">00:00:00</div>
+  </nav>
+
+  <!-- סרגל 5 הסימניות -->
+  <div class="tabs-nav-wrap">
+    <div class="tabs-nav">
+      <button class="tab-item active" onclick="switchTab('overview', this)">
+        <span>⚡ מבט-על</span>
+        <span class="tab-en">Overview</span>
+      </button>
+      <button class="tab-item" onclick="switchTab('nutrition', this)">
+        <span>🥣 הזנה ותזונה</span>
+        <span class="tab-en">Nutrition</span>
+      </button>
+      <button class="tab-item" onclick="switchTab('training', this)">
+        <span>🎯 אילוף ופקודות</span>
+        <span class="tab-en">Tactical K9</span>
+      </button>
+      <button class="tab-item" onclick="switchTab('growth', this)">
+        <span>📈 גדילה ומראה</span>
+        <span class="tab-en">Growth & Recon</span>
+      </button>
+      <button class="tab-item" onclick="switchTab('protocol', this)">
+        <span>🛡️ שגרה ומזכרות</span>
+        <span class="tab-en">Protocol & Archive</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- אזור תוכן מרכזי -->
+  <div class="content-area">
+
+    <!-- 1. כרטיסיית מבט-על (Overview) -->
+    <div class="tab-pane active" id="tab-overview">
+      
+      <!-- חלון שגרה חי -->
+      <div class="panel hero-routine-card">
+        <div>
+          <div class="panel-label">CURRENT OPERATIONAL WINDOW</div>
+          <div style="font-size: 1.6rem; font-weight: 900; color: #fff;" id="live-routine-display">מחשב שגרה...</div>
+        </div>
+        <div style="font-family: var(--font-display); font-size: 2.5rem; font-weight: 900; color: var(--neon-cyan);" id="clock-display">00:00</div>
+      </div>
+
+      <!-- שעון גיל בלייב -->
+      <div class="panel">
+        <div class="panel-label">CHRONO-TELEMETRY // AGE</div>
+        <div class="panel-title">זמן חיים מדויק בלייב</div>
+        <div class="chrono-grid">
+          <div class="chrono-cell"><div class="chrono-num" id="t-months">--</div><div class="chrono-unit">חודשים</div></div>
+          <div class="chrono-cell"><div class="chrono-num" id="t-days">--</div><div class="chrono-unit">ימים</div></div>
+          <div class="chrono-cell"><div class="chrono-num" id="t-hours">--</div><div class="chrono-unit">שעות</div></div>
+          <div class="chrono-cell"><div class="chrono-num" id="t-mins">--</div><div class="chrono-unit">דקות</div></div>
+          <div class="chrono-cell"><div class="chrono-num" id="t-secs" style="color: var(--neon-cyan);">--</div><div class="chrono-unit">שניות</div></div>
+        </div>
+      </div>
+
+      <!-- פעולות מהירות: צ'ק-ליסט יציאה + טיימר כלוב -->
+      <div class="split-grid">
+        <div class="panel">
+          <div class="panel-label">DEPARTURE CHECKLIST</div>
+          <div class="panel-title">צ'ק-ליסט יציאה מהבית 🚪</div>
+          
+          <label class="check-row">
+            <input type="checkbox" id="chk-potty" onchange="checkLeavingStatus()">
+            <span>1. יצא לסיבוב צרכים מלא ממש עכשיו</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="chk-crate" onchange="checkLeavingStatus()">
+            <span>2. אפה בתוך הכלוב והדלת נעולה היטב</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="chk-floor" onchange="checkLeavingStatus()">
+            <span>3. רצפה נקייה מכל חפץ/אוכל בהישג פה</span>
+          </label>
+
+          <div id="checklist-feedback" style="display: none; padding: 12px; background: rgba(0, 230, 118, 0.2); border: 1px solid var(--neon-green); color: var(--neon-green); border-radius: 8px; font-family: var(--font-display); font-size: 0.85rem; text-align: center; font-weight: 800;">
+            ✓ PRE-DEPARTURE CLEAR: SAFE TO LEAVE 🔒
+          </div>
+        </div>
+
+        <div class="panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div class="panel-label">CRATE DURATION</div>
+            <div class="panel-title">טיימר שהייה בכלוב 🔒</div>
+            <div class="crate-clock" id="crate-timer">00:00:00</div>
+            <div style="text-align: center; font-family: var(--font-display); font-size: 0.85rem; color: var(--text-muted);" id="crate-status-info">STATUS: STANDBY</div>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 14px;">
+            <button class="btn-action" id="crate-btn-toggle" onclick="toggleCrateTimer()" style="flex: 2;">הכנס לכלוב והפעל שעון</button>
+            <button class="btn-action" onclick="resetCrateTimer()" style="flex: 1; background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted);">איפוס</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 2. כרטיסיית הזנה ותזונה (Nutrition) -->
+    <div class="tab-pane" id="tab-nutrition">
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <div class="panel-label">FEEDING TELEMETRY</div>
+            <div class="panel-title" style="margin-bottom: 0;">יומן ומעקב האכלה יומי</div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <input type="date" id="selected-date-picker" onchange="onDateChanged()" style="background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); color: #fff; padding: 8px 14px; border-radius: 8px; font-family: var(--font-display);">
+            <button onclick="setTodayDate()" class="btn-action" style="padding: 8px 16px; font-size: 0.75rem;">TODAY</button>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px;">
+          <div>
+            <span style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-display);">TOTAL INTAKE TODAY</span>
+            <div style="font-size: 2.2rem; font-weight: 900; font-family: var(--font-display);"><span id="eaten-amount" style="color: var(--neon-cyan);">0</span> / 300 GR</div>
+          </div>
+          <div style="font-family: var(--font-display); color: var(--text-muted);" id="remaining-text">REMAINING: 300 GR</div>
+        </div>
+
+        <div class="progress-track-neon">
+          <div class="progress-bar-fill" id="food-progress-bar"></div>
+        </div>
+
+        <!-- 4 כפתורי ארוחות ללא שעות -->
+        <div class="meals-grid">
+          <div class="meal-box" id="meal-card-breakfast" onclick="openFeedingModal('breakfast', 'ארוחת בוקר', 50)">
+            <div style="font-size: 1.05rem; font-weight: 800;">🥣 ארוחת בוקר</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">50 גרם (חצי כוס)</div>
+            <div class="meal-status-tag" id="status-breakfast">✓ הוזן ע״י <span class="feeder-name"></span></div>
+          </div>
+
+          <div class="meal-box" id="meal-card-training_morning" onclick="openFeedingModal('training_morning', 'אימון בוקר', 50)">
+            <div style="font-size: 1.05rem; font-weight: 800;">🎯 אימון בוקר</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">50 גרם צ'ופרים</div>
+            <div class="meal-status-tag" id="status-training_morning">✓ הוזן ע״י <span class="feeder-name"></span></div>
+          </div>
+
+          <div class="meal-box" id="meal-card-training_evening" onclick="openFeedingModal('training_evening', 'אימון אחה״צ', 50)">
+            <div style="font-size: 1.05rem; font-weight: 800;">⚡ אילוף אחה״צ</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">50 גרם אוכל / חזה עוף</div>
+            <div class="meal-status-tag" id="status-training_evening">✓ הוזן ע״י <span class="feeder-name"></span></div>
+          </div>
+
+          <div class="meal-box" id="meal-card-dinner" onclick="openFeedingModal('dinner', 'ארוחת ערב', calculateRemaining())">
+            <div style="font-size: 1.05rem; font-weight: 800;">🍲 ארוחת ערב</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">השלמה ל-300 גרם</div>
+            <div class="meal-status-tag" id="status-dinner">✓ הוזן ע״י <span class="feeder-name"></span></div>
+          </div>
+        </div>
+
+        <div style="background: rgba(0,0,0,0.3); border-radius: 10px; border: 1px solid var(--glass-border); padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span style="font-family: var(--font-display); font-size: 0.8rem; color: var(--text-muted);">FEEDING TELEMETRY LOG (<span id="current-date-display"></span>)</span>
+            <button onclick="resetDayLog()" style="background: none; border: none; color: var(--neon-red); font-family: var(--font-display); font-size: 0.75rem; cursor: pointer;">RESET DAY</button>
+          </div>
+          <table class="telemetry-table">
+            <thead>
+              <tr>
+                <th>שעה</th>
+                <th>ארוחה</th>
+                <th>כמות</th>
+                <th>מאכיל</th>
+                <th>פעולה</th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. כרטיסיית אילוף ופקודות (Tactical K9) -->
+    <div class="tab-pane" id="tab-training">
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <div class="panel-label">TACTICAL CUES</div>
+            <div class="panel-title" style="margin-bottom: 0;">מרכז פקודות אילוף והעברת מקל</div>
+          </div>
+          <button class="btn-action" onclick="playClickerSound()" style="background: var(--neon-orange); color: #000; box-shadow: 0 0 25px rgba(255, 102, 0, 0.5);">
+            🔊 הפעל צליל קליקר מיידי
+          </button>
+        </div>
+
+        <div class="command-grid">
+          <div class="command-card" onclick="playClickerSound()">
+            <div class="command-head">"חופשי"</div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">אישור בלעדי להסתובב, לרחרח ולעשות צרכים. שום דבר לא קורה ללא אישור זה.</p>
+          </div>
+          <div class="command-card" onclick="playClickerSound()">
+            <div class="command-head">"רגלי"</div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">הליכה צמודה לצד שמאל. אפס סובלנות למשיכות ברצועה, קשר עין רציף.</p>
+          </div>
+          <div class="command-card" onclick="playClickerSound()">
+            <div class="command-head">"אליי"</div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">הגעה ישירה ועצירה מול הנוהג. תגמול מיידי של צ'ופר.</p>
+          </div>
+          <div class="command-card" onclick="playClickerSound()">
+            <div class="command-head">"למקום / כלוב"</div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">כניסה ישירה לכלוב ורגיעה ללא יללות ובכי.</p>
+          </div>
+          <div class="command-card" onclick="playClickerSound()">
+            <div class="command-head" style="color: var(--neon-red);">"לא!" (תיקון)</div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">אינטונציה חדה וסמכותית. ללא חזרות מיותרות – תיקון מיידי.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. כרטיסיית גדילה ומראה (Growth & Recon) -->
+    <div class="tab-pane" id="tab-growth">
+      
+      <!-- סליידר Time-Lapse מול המראה -->
+      <div class="panel" style="text-align: center;">
+        <div class="panel-label">MIRROR TIME-LAPSE</div>
+        <div class="panel-title">סלפי גדילה מול המראה</div>
+
+        <div class="mirror-wrap">
+          <video id="media-1" class="timelapse-media active" autoplay loop muted playsinline>
+            <source src="1.mov" type="video/mp4">
+            <source src="1.mov" type="video/quicktime">
+          </video>
+          <img id="media-2" class="timelapse-media" src="2.jpg" alt="אפה 2">
+          <img id="media-3" class="timelapse-media" src="3.jpg" alt="אפה 3">
+          <img id="media-4" class="timelapse-media" src="4.jpg" alt="אפה 4">
+          <img id="media-5" class="timelapse-media" src="5.jpg" alt="אפה 5">
+        </div>
+
+        <div style="max-width: 440px; margin: 0 auto;">
+          <input type="range" id="growthSlider" class="tac-slider" min="1" max="5" value="1" step="1">
+          <div style="display: flex; gap: 8px; justify-content: space-between;">
+            <button class="btn-action" style="flex: 1; padding: 8px; background: rgba(255,255,255,0.08);" onclick="setGrowthStage(1)">1</button>
+            <button class="btn-action" style="flex: 1; padding: 8px; background: rgba(255,255,255,0.08);" onclick="setGrowthStage(2)">2</button>
+            <button class="btn-action" style="flex: 1; padding: 8px; background: rgba(255,255,255,0.08);" onclick="setGrowthStage(3)">3</button>
+            <button class="btn-action" style="flex: 1; padding: 8px; background: rgba(255,255,255,0.08);" onclick="setGrowthStage(4)">4</button>
+            <button class="btn-action" style="flex: 1; padding: 8px; background: rgba(255,255,255,0.08);" onclick="setGrowthStage(5)">5 (15 ק״ג)</button>
+          </div>
+          <div id="stage-desc" style="font-size: 0.9rem; color: var(--text-muted); margin-top: 12px;">הימים הראשונים בבית – נכנס בקלות ביד אחת.</div>
+        </div>
+      </div>
+
+      <!-- גרף עקומת גדילה וצפי -->
+      <div class="panel">
+        <div class="panel-label">WEIGHT TELEMETRY & TRAJECTORY</div>
+        <div class="panel-title">עקומת גדילה וצפי עתידי (עד גיל בגרות)</div>
+        <div style="height: 320px; width: 100%;">
+          <canvas id="growthChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. כרטיסיית שגרה ומזכרות (Protocol & Archive) -->
+    <div class="tab-pane" id="tab-protocol">
+      
+      <!-- לו״ז עבודה מלא -->
+      <div class="panel">
+        <div class="panel-label">ROUTINE PROTOCOL</div>
+        <div class="panel-title">שגרת לו״ז יומית (שעות עבודה והתנהלות)</div>
+        <div style="border-top: 1px solid var(--glass-border);">
+          <div style="display: grid; grid-template-columns: 140px 1fr; padding: 14px 16px; border-bottom: 1px solid var(--glass-border);"><span style="font-family: var(--font-display); color: var(--neon-cyan); font-weight: 800;">07:00 - 08:00</span><span>🐾 מתעוררים ויוצאים ישר לטיול צרכים.</span></div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; padding: 14px 16px; border-bottom: 1px solid var(--glass-border);"><span style="font-family: var(--font-display); color: var(--neon-cyan); font-weight: 800;">08:00</span><span>🥣 ארוחת בוקר – חצי כוס (50 גרם).</span></div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; padding: 14px 16px; border-bottom: 1px solid var(--glass-border);"><span style="font-family: var(--font-display); color: var(--neon-cyan); font-weight: 800;">08:00 - 09:00</span><span>😴 שנ״צ בוקר (בד״כ הוא חוזר לישון לבד).</span></div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; padding: 14px 16px; border-bottom: 1px solid var(--glass-border);"><span style="font-family: var(--font-display); color: var(--neon-cyan); font-weight: 800;">09:00 - 12:00</span><span>🎯 סשן אילוף ומשחקים – חצי כוס אוכל (50 גרם) כצ'ופרים.</span></div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; padding: 14px 16px; border-bottom: 1px solid var(--glass-border);"><span style="font-family: var(--font-display); color: var(--neon-cyan); font-weight: 800;">13:00</span><span>🐾 יציאה לטיול צרכים.</span></div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; padding: 14px 16px; border-bottom: 1px solid var(--glass-border);"><span style="font-family: var(--font-display); color: var(--neon-cyan); font-weight: 800;">13:00 - 17:00</span><span>🧸 לו״ז חופשי בבית (שינה, משחקים, רגוע).</span></div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; padding: 14px 16px; border-bottom: 1px solid var(--glass-border);"><span style="font-family: var(--font-display); color: var(--neon-cyan); font-weight: 800;">17:00 - 18:00</span><span>⚡ פריקת אנרגיה ואילוף – חצי כוס (50 גרם אוכל או חזה עוף).</span></div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; padding: 14px 16px; border-bottom: 1px solid var(--glass-border);"><span style="font-family: var(--font-display); color: var(--neon-cyan); font-weight: 800;">18:30</span><span>🍲 ארוחת ערב – השלמה ל-300 גרם יומי (בד״כ תוספת של 150 גרם).</span></div>
+          <div style="display: grid; grid-template-columns: 140px 1fr; padding: 14px 16px;"><span style="font-family: var(--font-display); color: var(--neon-cyan); font-weight: 800;">19:00</span><span>🌙 טיול צרכים אחרון ולישון עד הבוקר!</span></div>
+        </div>
+      </div>
+
+      <!-- גלריית מזכרות – עם שמות הקבצים המקוריים ששלחת -->
+      <div class="panel">
+        <div class="panel-label">ARCHIVE & MILESTONES</div>
+        <div class="panel-title">מזכרות במהלך הדרך</div>
+        <div class="gallery-grid">
+          
+          <!-- 1. גור במסדרון -->
+          <div class="gallery-item">
+            <img src="appa-1.jpg" alt="אפה גור במסדרון" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80'">
+            <div style="padding: 12px 14px;">
+              <div style="font-size: 0.75rem; color: var(--neon-cyan); font-family: var(--font-display);">STAGE 01 // 1.5M (~2.65 KG)</div>
+              <div style="font-weight: 800; font-size: 0.95rem; margin-top: 2px;">צעדים ראשונים במסדרון</div>
+            </div>
+          </div>
+
+          <!-- 2. גור בטבע על האבנים -->
+          <div class="gallery-item">
+            <img src="appa-2.jpg" alt="אפה על האבנים" onerror="this.src='https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80'">
+            <div style="padding: 12px 14px;">
+              <div style="font-size: 0.75rem; color: var(--neon-cyan); font-family: var(--font-display);">STAGE 02 // 2.0M (~5.50 KG)</div>
+              <div style="font-weight: 800; font-size: 0.95rem; margin-top: 2px;">היכרות ראשונה עם השטח</div>
+            </div>
+          </div>
+
+          <!-- 3. מפהק על הפרקט -->
+          <div class="gallery-item">
+            <img src="appa-3.jpg" alt="אפה מפהק" onerror="this.src='https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=600&q=80'">
+            <div style="padding: 12px 14px;">
+              <div style="font-size: 0.75rem; color: var(--neon-cyan); font-family: var(--font-display);">STAGE 03 // 3.0M (~7.50 KG)</div>
+              <div style="font-weight: 800; font-size: 0.95rem; margin-top: 2px;">עייף אחרי אימון ומשחקים</div>
+            </div>
+          </div>
+
+          <!-- 4. מתבגר בסלון עם בקבוק -->
+          <div class="gallery-item">
+            <img src="appa-4.jpg" alt="אפה בסלון" onerror="this.src='https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?auto=format&fit=crop&w=600&q=80'">
+            <div style="padding: 12px 14px;">
+              <div style="font-size: 0.75rem; color: var(--neon-cyan); font-family: var(--font-display);">STAGE 04 // 4-5M (~12.10 KG)</div>
+              <div style="font-weight: 800; font-size: 0.95rem; margin-top: 2px;">האוזניים נעמדו לתפארת</div>
+            </div>
+          </div>
+
+          <!-- 5. בוגר ליד הבריכה -->
+          <div class="gallery-item">
+            <img src="appa-5.jpg" alt="אפה ליד הבריכה" onerror="this.src='https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=80'">
+            <div style="padding: 12px 14px;">
+              <div style="font-size: 0.75rem; color: var(--neon-cyan); font-family: var(--font-display);">STAGE 05 // 6.5M (15.00 KG)</div>
+              <div style="font-weight: 800; font-size: 0.95rem; margin-top: 2px;">רועה בלגי אתלטי ובוגר</div>
+            </div>
+          </div>
+
+          <!-- 6. תמונה משפחתית -->
+          <div class="gallery-item">
+            <img src="appa-family.jpg" alt="תמונה משפחתית" onerror="this.src='https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=80'">
+            <div style="padding: 12px 14px;">
+              <div style="font-size: 0.75rem; color: var(--neon-orange); font-family: var(--font-display);">FAMILY SQUAD</div>
+              <div style="font-weight: 800; font-size: 0.95rem; margin-top: 2px;">כולנו ביחד בטיול פתוח ❤️</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- חוקי ברזל מאוחדים -->
+      <div class="panel" style="border-color: rgba(255, 23, 68, 0.45);">
+        <div class="panel-label" style="color: var(--neon-red);">ZERO-TOLERANCE RULES</div>
+        <div class="panel-title">חוקי ודגשי ברזל (התנהלות בבית ובחוץ)</div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
+          <div style="background: rgba(255, 23, 68, 0.08); border-left: 4px solid var(--neon-red); padding: 16px; border-radius: 8px;">
+            <div style="font-weight: 800; color: #fff; margin-bottom: 4px;">🔒 כלוב כשאין השגחה מלאה</div>
+            <p style="font-size: 0.88rem; color: var(--text-muted);">כל דקה שהוא לא תחת העיניים שלנו (אפילו אם קופצים ל-5 דקות לשירותים) או כשאין אף אחד בבית — הוא חייב להיות סגור בכלוב!</p>
+          </div>
+          <div style="background: rgba(255, 255, 255, 0.04); border-left: 4px solid var(--neon-orange); padding: 16px; border-radius: 8px;">
+            <div style="font-weight: 800; color: #fff; margin-bottom: 4px;">🚽 צרכים לפני כניסה לכלוב</div>
+            <p style="font-size: 0.88rem; color: var(--text-muted);">חובה להוציא אותו לסיבוב צרכים ממש לפני שהוא נכנס לכלוב, ללא יוצא מן הכלל.</p>
+          </div>
+          <div style="background: rgba(255, 255, 255, 0.04); border-left: 4px solid var(--neon-blue); padding: 16px; border-radius: 8px;">
+            <div style="font-weight: 800; color: #fff; margin-bottom: 4px;">🌙 שינה בלילה</div>
+            <p style="font-size: 0.88rem; color: var(--text-muted);">ישן אך ורק בכלוב, בלי שום הנחות או מקומות אחרים בבית. אנחנו מנהלים לו את הזמנים ולא הוא לנו.</p>
+          </div>
+          <div style="background: rgba(255, 23, 68, 0.08); border-left: 4px solid var(--neon-red); padding: 16px; border-radius: 8px;">
+            <div style="font-weight: 800; color: #fff; margin-bottom: 4px;">🦮 טיולים והשגחה בחוץ</div>
+            <p style="font-size: 0.88rem; color: var(--text-muted);">אסור לו בשום אופן להסתובב בחוץ ללא השגחה ורצועה! אפס סובלנות למשיכות – רק כשאומרים לו ״חופשי״ הוא מקבל אישור להסתובב ולרחרח.</p>
+          </div>
+          <div style="background: rgba(255, 23, 68, 0.08); border-left: 4px solid var(--neon-red); padding: 16px; border-radius: 8px;">
+            <div style="font-weight: 800; color: #fff; margin-bottom: 4px;">🚫 שואב אבק מהרצפה</div>
+            <p style="font-size: 0.88rem; color: var(--text-muted);">הוא שואב אבק מקצועי בתחפושת – אסור לו בשום אופן לאכול מהרצפה, במיוחד בטיולים. על כל ניסיון מגיע תיקון חד ומיידי!</p>
+          </div>
+          <div style="background: rgba(255, 255, 255, 0.04); border-left: 4px solid var(--neon-orange); padding: 16px; border-radius: 8px;">
+            <div style="font-weight: 800; color: #fff; margin-bottom: 4px;">🛑 אפס נשיכות ובחינת גבולות</div>
+            <p style="font-size: 0.88rem; color: var(--text-muted);">אין דבר כזה נשיכות משחק (תיקון מיידי על כל מגע שיניים). בנוסף הוא מנסה לתמרן עם מבטי מסכנות של אוסקר – לא להישבר ולהיות סמכותיים!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- יומן מעקב וטרינר -->
+      <div class="panel">
+        <div class="panel-label">VETERINARY DATA</div>
+        <div class="panel-title">יומן מעקב וטרינר ומשקלים</div>
+        <table class="telemetry-table">
+          <thead>
+            <tr>
+              <th>תאריך</th>
+              <th>ביקור</th>
+              <th>גיל</th>
+              <th>משקל</th>
+              <th>פירוט וטיפול</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>01/04/2026</td><td>ביקור ראשון</td><td>חודש וחצי</td><td style="color: var(--neon-cyan); font-weight: 800;">2.65 KG</td><td>בדיקה כללית (יעודכן בהמשך)</td></tr>
+            <tr><td>30/04/2026</td><td>ביקור שני</td><td>חודשיים</td><td style="color: var(--neon-cyan); font-weight: 800;">5.50 KG</td><td>חיסונים ומעקב (יעודכן בהמשך)</td></tr>
+            <tr><td>15/05/2026</td><td>ביקור שלישי</td><td>3 חודשים</td><td style="color: var(--neon-cyan); font-weight: 800;">7.50 KG</td><td>מעקב שגרתי (יעודכן בהמשך)</td></tr>
+            <tr><td>25/06/2026</td><td>ביקור רביעי</td><td>4 חודשים</td><td style="color: var(--neon-cyan); font-weight: 800;">12.10 KG</td><td>מעקב שגרתי (יעודכן בהמשך)</td></tr>
+            <tr style="background: rgba(255, 23, 68, 0.12);"><td>10/09/2026</td><td>ביקור חמישי</td><td>6.5 חודשים</td><td style="color: var(--neon-orange); font-weight: 800;">15.00 KG</td><td><span style="color: var(--neon-red); font-weight: 800;">בעיות בקיבה</span> • אנטיביוטיקה למשך 10 ימים</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- מודל רישום האכלה -->
+  <div class="modal-overlay" id="feedingModal">
+    <div class="modal-box">
+      <div style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 900; color: var(--neon-cyan);" id="modal-meal-name">RECORD INTAKE</div>
+      
+      <div class="user-select-grid">
+        <button class="user-btn selected" id="user-me" onclick="selectUser('אני 🧔')">אני 🧔</button>
+        <button class="user-btn" id="user-noam" onclick="selectUser('נועם 👩')">נועם 👩</button>
+        <button class="user-btn" id="user-moti" onclick="selectUser('מוטי 👨')">מוטי 👨</button>
+        <button class="user-btn" id="user-tali" onclick="selectUser('טלי 👩')">טלי 👩</button>
+      </div>
+
+      <div>
+        <label style="font-family: var(--font-display); font-size: 0.8rem; color: var(--text-muted);">AMOUNT (GRAMS):</label>
+        <input type="number" id="modal-amount-input" style="width: 100%; padding: 14px; background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); color: #fff; font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; border-radius: 8px; margin-top: 6px;">
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button class="btn-action" onclick="confirmFeeding()" style="flex: 1;">אישור הזנה ✓</button>
+        <button class="btn-action" onclick="closeFeedingModal()" style="background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted);">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* 1. רקעים ייעודיים לכל אחת מ-5 הסימניות מ-Unsplash */
+    const tabBackgrounds = {
+      // 1. מבט-על (Overview): צילום עמוק ויוקרתי של מלינואה פעיל בשטח פתוח
+      overview: "url('https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1920&q=85')",
+      
+      // 2. הזנה ותזונה (Nutrition): צילום נקי ומודרני של בריאות ומעקב תזונתי
+      nutrition: "url('https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=1920&q=85')",
+      
+      // 3. אילוף ופקודות (Tactical K9): צילום דינמי של עבודה ומשמעת בשטח
+      training: "url('https://images.unsplash.com/photo-1558788353-f76d92427f16?auto=format&fit=crop&w=1920&q=85')",
+      
+      // 4. גדילה ומראה (Growth & Recon): סטודיו טכנולוגי יוקרתי עם תאורה עתידנית
+      growth: "url('https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=1920&q=85')",
+      
+      // 5. שגרה ומזכרות (Protocol & Archive): נוף פתוח רחב בטבע
+      protocol: "url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=85')"
+    };
+
+    function switchTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      btnElement.classList.add('active');
+
+      // החלפת הרקע החי
+      if (tabBackgrounds[tabId]) {
+        document.getElementById('bgCanvas').style.backgroundImage = tabBackgrounds[tabId];
+      }
+    }
+
+    // הגדרת רקע ראשוני ל-Overview
+    document.getElementById('bgCanvas').style.backgroundImage = tabBackgrounds.overview;
+
+    /* 2. שעון וחלון שגרה חי */
+    function updateClockAndRoutine() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+      const timeVal = h * 60 + m;
+
+      document.getElementById('navClock').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      document.getElementById('clock-display').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+
+      let routine = '';
+      if (timeVal >= 7*60 && timeVal < 8*60) routine = 'טיול צרכים של בוקר 🐾';
+      else if (timeVal >= 8*60 && timeVal < 8*60 + 30) routine = 'ארוחת בוקר (50 גרם) 🥣';
+      else if (timeVal >= 8*60 + 30 && timeVal < 9*60) routine = 'שנ״צ בוקר (בד״כ חוזר לישון לבד) 😴';
+      else if (timeVal >= 9*60 && timeVal < 12*60) routine = 'סשן אילוף ומשחקים (50 גרם צ\'ופרים) 🎯';
+      else if (timeVal >= 13*60 && timeVal < 13*60 + 30) routine = 'יציאה לטיול צרכים 🐾';
+      else if (timeVal >= 13*60 + 30 && timeVal < 17*60) routine = 'לו״ז חופשי רגוע בבית 🧸';
+      else if (timeVal >= 17*60 && timeVal < 18*60) routine = 'פריקת אנרגיה ואילוף (50 גרם אוכל או חזה עוף) ⚡';
+      else if (timeVal >= 18*60 + 30 && timeVal < 19*60) routine = 'ארוחת ערב – השלמה ל-300 גרם 🍲';
+      else if (timeVal >= 19*60 && timeVal < 19*60 + 45) routine = 'טיול צרכים אחרון ולישון עד הבוקר 🌙';
+      else routine = 'שנת לילה רגועה בכלוב עד הבוקר 🔒';
+
+      document.getElementById('live-routine-display').textContent = routine;
+    }
+    updateClockAndRoutine();
+    setInterval(updateClockAndRoutine, 1000);
+
+    /* 3. שעון גיל בלייב */
+    const birthDate = new Date(2026, 1, 21, 8, 0, 0);
+    function updateAge() {
+      const now = new Date();
+      let years = now.getFullYear() - birthDate.getFullYear();
+      let months = now.getMonth() - birthDate.getMonth();
+      let days = now.getDate() - birthDate.getDate();
+
+      if (days < 0) {
+        months--;
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      const totalMonths = (years * 12) + months;
+
+      let diffMs = now - birthDate;
+      let totalSeconds = Math.floor(diffMs / 1000);
+      let seconds = totalSeconds % 60;
+      let totalMinutes = Math.floor(totalSeconds / 60);
+      let minutes = totalMinutes % 60;
+      let totalHours = Math.floor(totalMinutes / 60);
+      let hours = totalHours % 24;
+
+      document.getElementById('t-months').textContent = totalMonths;
+      document.getElementById('t-days').textContent = days;
+      document.getElementById('t-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('t-mins').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('t-secs').textContent = String(seconds).padStart(2, '0');
+    }
+    updateAge();
+    setInterval(updateAge, 1000);
+
+    /* 4. צ'ק ליסט יציאה מהבית */
+    function checkLeavingStatus() {
+      const c1 = document.getElementById('chk-potty').checked;
+      const c2 = document.getElementById('chk-crate').checked;
+      const c3 = document.getElementById('chk-floor').checked;
+      document.getElementById('checklist-feedback').style.display = (c1 && c2 && c3) ? 'block' : 'none';
+    }
+
+    /* 5. טיימר שהייה בכלוב */
+    let crateStartTime = localStorage.getItem('appa_crate_start') ? parseInt(localStorage.getItem('appa_crate_start')) : null;
+    let crateInterval = null;
+
+    function renderCrateTimer() {
+      if (!crateStartTime) {
+        document.getElementById('crate-timer').textContent = '00:00:00';
+        document.getElementById('crate-status-info').textContent = 'STATUS: STANDBY';
+        const btn = document.getElementById('crate-btn-toggle');
+        btn.textContent = 'הכנס לכלוב והפעל שעון';
+        btn.style.background = 'var(--neon-blue)';
+        return;
+      }
+      const elapsed = Math.floor((Date.now() - crateStartTime) / 1000);
+      const hrs = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+      const secs = String(elapsed % 60).padStart(2, '0');
+      document.getElementById('crate-timer').textContent = `${hrs}:${mins}:${secs}`;
+
+      const d = new Date(crateStartTime);
+      const startStr = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      document.getElementById('crate-status-info').textContent = `בכלוב משעה ${startStr}`;
+
+      const btn = document.getElementById('crate-btn-toggle');
+      btn.textContent = 'הוצא מהכלוב (עצור)';
+      btn.style.background = 'var(--neon-red)';
+    }
+
+    function toggleCrateTimer() {
+      if (crateStartTime) {
+        clearInterval(crateInterval);
+        crateStartTime = null;
+        localStorage.removeItem('appa_crate_start');
+        renderCrateTimer();
+      } else {
+        crateStartTime = Date.now();
+        localStorage.setItem('appa_crate_start', crateStartTime);
+        crateInterval = setInterval(renderCrateTimer, 1000);
+        renderCrateTimer();
+      }
+    }
+
+    function resetCrateTimer() {
+      clearInterval(crateInterval);
+      crateStartTime = null;
+      localStorage.removeItem('appa_crate_start');
+      renderCrateTimer();
+    }
+
+    if (crateStartTime) {
+      crateInterval = setInterval(renderCrateTimer, 1000);
+      renderCrateTimer();
+    }
+
+    /* 6. קליקר (Web Audio) */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playClickerSound() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(3200, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(700, audioCtx.currentTime + 0.03);
+      gain.gain.setValueAtTime(1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.03);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.03);
+    }
+
+    /* 7. עקומת גדילה וצפי */
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['1.5m', '2.0m', '3.0m', '4.0m', '6.5m', '8.0m (צפי)', '10.0m (צפי)', '12.0m (בוגר)'],
+        datasets: [
+          {
+            label: 'משקל אפה בפועל (KG)',
+            data: [2.65, 5.50, 7.50, 12.10, 15.00, null, null, null],
+            borderColor: '#00f0ff',
+            backgroundColor: 'rgba(0, 240, 255, 0.25)',
+            borderWidth: 3.5,
+            tension: 0.35,
+            pointRadius: 6,
+            pointBackgroundColor: '#00f0ff'
+          },
+          {
+            label: 'צפי גדילה חזוי של אפה (KG)',
+            data: [null, null, null, null, 15.00, 20.80, 25.50, 29.50],
+            borderColor: '#00e676',
+            borderDash: [6, 4],
+            borderWidth: 3,
+            tension: 0.35,
+            pointRadius: 5,
+            pointBackgroundColor: '#00e676'
+          },
+          {
+            label: 'ממוצע מלינואה זכר תקני',
+            data: [3.20, 5.00, 8.50, 11.50, 16.50, 21.50, 26.00, 30.00],
+            borderColor: '#ff6600',
+            borderDash: [2, 2],
+            borderWidth: 2,
+            tension: 0.35,
+            pointRadius: 4,
+            pointBackgroundColor: '#ff6600'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#ffffff', font: { family: 'Syne', weight: '700' } } }
+        },
+        scales: {
+          y: {
+            grid: { color: 'rgba(255,255,255,0.15)' },
+            ticks: { color: '#cbd5e1', font: { family: 'Syne' } }
+          },
+          x: {
+            grid: { color: 'rgba(255,255,255,0.15)' },
+            ticks: { color: '#ffffff', font: { family: 'Syne', weight: '700' } }
+          }
+        }
+      }
+    });
+
+    /* 8. סליידר Time-Lapse */
+    const stageDesc = {
+      1: "שלב 1: כדור פרווה קטנטן ביד אחת, בטן ורדרדה.",
+      2: "שלב 2: תופס גובה, מוציא לשון ומתחיל לחקור.",
+      3: "שלב 3: האוזניים נעמדות דום לתפארת!",
+      4: "שלב 4: ארוך ושרירי, מכסה כבר חצי גוף.",
+      5: "שלב 5: מפלצת של 15 ק״ג שמסתירה את המצלמה!"
+    };
+
+    function setGrowthStage(stageNum) {
+      document.getElementById('growthSlider').value = stageNum;
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`media-${i}`);
+        if (i === stageNum) {
+          el.classList.add('active');
+          if (el.tagName.toLowerCase() === 'video') el.play();
+        } else {
+          el.classList.remove('active');
+          if (el.tagName.toLowerCase() === 'video') el.pause();
+        }
+      }
+      document.getElementById('stage-desc').textContent = stageDesc[stageNum];
+    }
+    document.getElementById('growthSlider').addEventListener('input', (e) => setGrowthStage(parseInt(e.target.value)));
+
+    /* 9. מעקב האכלה מסונכרן */
+    let currentMealKey = '';
+    let selectedFeeder = 'אני 🧔';
+    let selectedDate = new Date().toISOString().split('T')[0];
+
+    const picker = document.getElementById('selected-date-picker');
+    picker.value = selectedDate;
+
+    function setTodayDate() {
+      selectedDate = new Date().toISOString().split('T')[0];
+      picker.value = selectedDate;
+      renderFeedingUI();
+    }
+
+    function onDateChanged() {
+      selectedDate = picker.value;
+      renderFeedingUI();
+    }
+
+    function getDateStorageKey(dateStr) { return `appa_feed_${dateStr}`; }
+    function loadFeedingData(dateStr) {
+      const raw = localStorage.getItem(getDateStorageKey(dateStr));
+      return raw ? JSON.parse(raw) : { logs: [] };
+    }
+    function saveFeedingData(dateStr, data) {
+      localStorage.setItem(getDateStorageKey(dateStr), JSON.stringify(data));
+      renderFeedingUI();
+    }
+
+    function calculateRemaining() {
+      const data = loadFeedingData(selectedDate);
+      const total = data.logs.reduce((acc, curr) => acc + curr.amount, 0);
+      return Math.max(0, 300 - total);
+    }
+
+    function selectUser(user) {
+      selectedFeeder = user;
+      document.querySelectorAll('.user-btn').forEach(b => b.classList.remove('selected'));
+      if (user.includes('אני')) document.getElementById('user-me').classList.add('selected');
+      if (user.includes('נועם')) document.getElementById('user-noam').classList.add('selected');
+      if (user.includes('מוטי')) document.getElementById('user-moti').classList.add('selected');
+      if (user.includes('טלי')) document.getElementById('user-tali').classList.add('selected');
+    }
+
+    function openFeedingModal(mealKey, mealName, defaultAmount) {
+      currentMealKey = mealKey;
+      document.getElementById('modal-meal-name').textContent = `RECORD // ${mealName}`;
+      document.getElementById('modal-amount-input').value = defaultAmount;
+      document.getElementById('feedingModal').classList.add('active');
+    }
+
+    function closeFeedingModal() {
+      document.getElementById('feedingModal').classList.remove('active');
+    }
+
+    function confirmFeeding() {
+      const amount = parseInt(document.getElementById('modal-amount-input').value) || 0;
+      if (amount <= 0) return alert('נא להזין כמות תקינה');
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      
+      const data = loadFeedingData(selectedDate);
+      data.logs.push({
+        id: Date.now(),
+        mealKey: currentMealKey,
+        name: document.getElementById('modal-meal-name').textContent.replace('RECORD // ', ''),
+        amount: amount,
+        user: selectedFeeder,
+        time: timeStr
+      });
+
+      saveFeedingData(selectedDate, data);
+      closeFeedingModal();
+
+      const total = data.logs.reduce((acc, curr) => acc + curr.amount, 0);
+      if (total >= 300) {
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      }
+    }
+
+    function deleteLog(id) {
+      const data = loadFeedingData(selectedDate);
+      data.logs = data.logs.filter(item => item.id !== id);
+      saveFeedingData(selectedDate, data);
+    }
+
+    function resetDayLog() {
+      if (confirm(`לאפס את כל רישומי האוכל לתאריך ${selectedDate}?`)) {
+        saveFeedingData(selectedDate, { logs: [] });
+      }
+    }
+
+    function renderFeedingUI() {
+      const data = loadFeedingData(selectedDate);
+      const totalEaten = data.logs.reduce((acc, curr) => acc + curr.amount, 0);
+      const remaining = Math.max(0, 300 - totalEaten);
+      const percent = Math.min(100, Math.round((totalEaten / 300) * 100));
+
+      const [y, m, d] = selectedDate.split('-');
+      document.getElementById('current-date-display').textContent = `${d}/${m}/${y}`;
+      document.getElementById('eaten-amount').textContent = totalEaten;
+      document.getElementById('food-progress-bar').style.width = `${percent}%`;
+      document.getElementById('remaining-text').textContent = remaining > 0 ? `REMAINING: ${remaining} GR` : `TARGET REACHED (300 GR) ✓`;
+
+      ['breakfast', 'training_morning', 'training_evening', 'dinner'].forEach(key => {
+        const found = data.logs.find(item => item.mealKey === key);
+        const card = document.getElementById(`meal-card-${key}`);
+        const statusEl = document.getElementById(`status-${key}`);
+        if (found) {
+          card.classList.add('completed');
+          statusEl.querySelector('.feeder-name').textContent = `${found.user}`;
+        } else {
+          card.classList.remove('completed');
+        }
+      });
+
+      const tableBody = document.getElementById('log-table-body');
+      tableBody.innerHTML = '';
+      if (data.logs.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 14px;">אין רישומי האכלה לתאריך זה</td></tr>';
+      } else {
+        data.logs.slice().reverse().forEach(log => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-family: var(--font-display); font-weight: 800; color: #fff;">${log.time}</td>
+            <td>${log.name}</td>
+            <td style="font-family: var(--font-display); color: var(--neon-cyan);">${log.amount} GR</td>
+            <td>${log.user}</td>
+            <td><button onclick="deleteLog(${log.id})" style="background: none; border: none; color: var(--neon-red); font-family: var(--font-display); cursor: pointer;">DELETE</button></td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      }
+    }
+
+    renderFeedingUI();
+  </script>
+</body>
+</html>
